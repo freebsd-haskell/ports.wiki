@@ -16,6 +16,6 @@ We would like acknowledge the support of the [FreeBSD Donations Team](http://www
  * [Developer ports repository (portshaker)](https://github.com/freebsd-haskell/freebsd-haskell)
  * [Maintainer's toolkit](https://github.com/freebsd-haskell/hsmtk)
  * [HsPorter: Automatic Conversion of Cabal packages to FreeBSD ports](https://github.com/freebsd-haskell/hsporter)
- * [head and stable, 8.x, i386 & amd64]([http://haskell.inf.elte.hu/builders)
+ * [head and stable, 8.x, i386 & amd64](http://haskell.inf.elte.hu/builders)
  * [Building GHC on FreeBSD](http://hackage.haskell.org/trac/ghc/wiki/Building/Preparation/FreeBSD)
 
