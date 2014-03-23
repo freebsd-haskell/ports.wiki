@@ -1,5 +1,3 @@
-# FreeBSD Haskell
-
 Our goal is to bring support for the [Haskell](http://www.haskell.org) programming language and all Haskell-related software to FreeBSD.
 
 ## Contact Information
