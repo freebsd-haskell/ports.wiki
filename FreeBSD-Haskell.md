@@ -1,6 +1,6 @@
 Our goal is to bring support for the [Haskell](http://www.haskell.org) programming language and all Haskell-related software to FreeBSD.
 
-## Contact Information
+# Contact Information
 
  * IRC: #haskell-FreeBSD @ [freenode](http://freenode.net/)
  * GitHub site: [freebsd-haskell](https://github.com/freebsd-haskell/)
@@ -8,7 +8,7 @@ Our goal is to bring support for the [Haskell](http://www.haskell.org) programmi
 
 We would like acknowledge the support of the [FreeBSD Donations Team](http://www.freebsd.org/administration.html#t-donations) and [Eötvös Loránd University, Faculty of Informatics](http://www.inf.elte.hu/english/Lapok/default.aspx), and the folks at the GHC HQ.
 
-## Links
+# Links
 
  * [GNATS PRs](http://www.freebsd.org/cgi/query-pr-summary.cgi?responsible=haskell)
  * [FreeBSD Haskell Ports](http://www.freebsd.org/ports/haskell.html)
