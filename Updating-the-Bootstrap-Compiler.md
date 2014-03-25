@@ -37,3 +37,50 @@ The following assumptions must be held for the build environment:
 
 Note that the most problems will probably be with the last item, the *working* version of GHC.  For this, there is no generic recipe.  Try to make it work at all costs, otherwise it will not be possible to rebuild the bootstrap for the port.
 
+### Getting the GHC Sources
+
+GHC sources, along with the pre-built binaries, can be found at its web site, in the `dist` directory by the versions:
+
+    http://www.haskell.org/ghc/dist/
+
+For example, fetching the sources for version `7.6.3` can be done by:
+
+~~~~
+# fetch http://www.haskell.org/ghc/dist/7.6.3/ghc-7.6.3-src.tar.bz2
+~~~~
+
+Note that only the `ghc-${GHC_VERSION}-src.tar.bz2` file is needed.  Once it is downloaded, just unpack it:
+
+~~~~
+# tar -xf ghc-7.6.3-src.tar.bz2
+~~~~
+
+### Configuring the Build
+
+Before running the associated `configure` script, a customized `build.mk` file shall be created under the `mk` directory in the GHC source tree.  This will help to cut down on the dependencies and build the lite version of the compiler.  Note that the full list of build loptions can be found in the `mk/build.mk.sample` file.
+
+~~~~
+# cd ghc-7.6.3
+# echo GhcLibWays = v > mk/build.mk
+# echo XMLDocWays = >> mk/build.mk
+# echo HADDOCK_DOCS = >> mk/build.mk
+# echo HSCOLOUR_SRCS = >> mk/build.mk
+# echo INTEGER_LIBRARY = integer-simple >> mk/build.mk
+# echo 'BIN_DIST_NAME = ghc-$(ProjectVersion)-boot' >> mk/build.mk
+# echo 'BIN_DIST_TAR  = ghc-$(ProjectVersion)-boot.tar' >> mk/build.mk
+~~~~
+
+Now the `configure` script may be run.  On pre-10.x systems, the path of include and library directories for `iconv(3)` must be also specified:
+
+~~~~
+# env CC=gcc47 ./configure --with-iconv-includes=$LOCALBASE/include --with-iconv-libraries=$LOCALBASE/lib \
+~~~~
+
+so as the path for GCC and `ld(1)` from binutils:
+
+~~~~
+  --with-gcc=gcc47 --with-ld=$LOCALBASE/bin/ld
+~~~~
+
+where `$LOCALBASE` is usually `/usr/local/`.
+
