@@ -29,7 +29,9 @@ The following assumptions must be held for the build environment:
   * `converters/libiconv` (on pre-10.x systems only)
   * `devel/autoconf`
   * `devel/automake`
+  * `devel/binutils`
   * `devel/gmake`
+  * `lang/gcc`
   * `lang/perl5.16` 
   * Some working version of GHC (see the Generic Notes above).
 
