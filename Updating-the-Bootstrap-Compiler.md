@@ -86,7 +86,7 @@ where `$LOCALBASE` is usually `/usr/local/`.
 
 ### Launching the Build
 
-After the configuration has completed, simply launch GNU make(1).
+After the configuration has completed, simply launch GNU `make(1)`.
 
 ~~~~
 # gmake
