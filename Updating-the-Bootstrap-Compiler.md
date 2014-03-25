@@ -84,10 +84,39 @@ so as the path for GCC and `ld(1)` from binutils:
 
 where `$LOCALBASE` is usually `/usr/local/`.
 
+### Patching the Sources
+
+Sometimes it may happen that the vanilla sources do not build properly, hence they have to be fixed up first.  For example, `integer-simple` (see configured above) suffer some build problems in version 7.6.3 (fortunately, this has been fixed since then, but the release is still has this bug...) that has to be addressed.  One may also experience build problems with the newer version of dependencies (such as `iconv(3)` symbols are shuffled around) which can be solved here.
+
+Again, no generic recipes can be given here.  Be careful, this step requires some familiarity with the GHC build system and the Haskell programming language itself.  Though, if this step may be skipped in a lucky case :-)
+
 ### Launching the Build
 
-After the configuration has completed, simply launch GNU `make(1)`.
+After the configuration has completed, simply launch GNU `make(1)`, even on multiple threads.  However, the build parallelism in the GHC build system does not work out well above about four concurrent threads.
 
 ~~~~
-# gmake
+# gmake -j 4
 ~~~~
+
+### Creating the Bindist File
+
+Once the build has finished without problems, the bootstrap distribution shall be built.  This is what GHC calls "binary distribution" or "bindist".  Thus it is done by invoking the `binary-dist` `make(1)` target.
+
+~~~~~
+# gmake binary-dist
+~~~~~
+
+### Adding the Bindist to the Port
+
+In order to add the bindist to the `lang/ghc` port, the bindist file has to be renamed and the associated `distfile` information (SHA256 checksum and file size) has to be generated for it.
+
+~~~~~
+# mv ghc-${GHC_VERSION}-boot-${GHC_ARCH}-unknown-freebsd.tar.bz2 ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2
+# sha256 ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2 > distinfo.txt
+# echo -n "SIZE (ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2) = " >> distinfo.txt
+# stat -f %z ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2 >> distinfo.txt
+~~~~~
+
+Note that the ${GHC_ARCH} may be different from ${ARCH}.  Namely, the 64-bit x86 platform is called `x86_64` in GHC's terminology, while this is `amd64` for FreeBSD.
+
+Update `distinfo` with the contents of the generated `distinfo.txt` file under `lang/ghc`.  The `Makefile` for the port has to be also edited to accommodate the new file in the `DISTFILES` variable.
