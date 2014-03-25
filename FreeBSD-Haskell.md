@@ -8,6 +8,12 @@ Our goal is to bring support for the [Haskell](http://www.haskell.org) programmi
 
 We would like acknowledge the support of the [FreeBSD Donations Team](http://www.freebsd.org/administration.html#t-donations) and [Eötvös Loránd University, Faculty of Informatics](http://www.inf.elte.hu/english/Lapok/default.aspx), and the folks at the GHC HQ.
 
+# Developer Documentation
+
+Here is a random collection of "how to" documents and such that might be useful for learning about the maintenance of the ports.  They aim to describe various parts of the associated workflow.
+
+ * [Updating the bootstrap compiler](BootstrapCompiler)
+
 # Links
 
  * [GNATS PRs](http://www.freebsd.org/cgi/query-pr-summary.cgi?responsible=haskell)
