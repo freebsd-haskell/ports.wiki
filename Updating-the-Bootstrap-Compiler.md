@@ -84,3 +84,10 @@ so as the path for GCC and `ld(1)` from binutils:
 
 where `$LOCALBASE` is usually `/usr/local/`.
 
+### Launching the Build
+
+After the configuration has completed, simply launch GNU make(1).
+
+~~~~
+# gmake
+~~~~
