@@ -88,7 +88,7 @@ where `$LOCALBASE` is usually `/usr/local/`.
 
 Sometimes it may happen that the vanilla sources do not build properly, hence they have to be fixed up first.  For example, `integer-simple` (see configured above) suffer some build problems in version 7.6.3 (fortunately, this has been fixed since then, but the release is still has this bug...) that has to be addressed.  One may also experience build problems with the newer version of dependencies (such as `iconv(3)` symbols are shuffled around) which can be solved here.
 
-Again, no generic recipes can be given here.  Be careful, this step requires some familiarity with the GHC build system and the Haskell programming language itself.  Though, if this step may be skipped in a lucky case :-)
+Again, no generic recipes can be given here.  Be careful, this step requires some familiarity with the GHC build system and the Haskell programming language itself.  Though, this step may be skipped in a lucky case :-)
 
 ### Launching the Build
 
