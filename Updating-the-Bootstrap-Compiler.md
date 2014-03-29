@@ -2,7 +2,7 @@
 
 GHC needs a working GHC in order to be built.  This is currently solved by having a pre-built binary distribution of GHC prepared that is first installed and then used to build the sources.
 
-* GHC has some requirement on the version of the bootstrap compiler, something like version `N.M` can be only built with a compiler of version `N.(M - 2) `at least.  For example, building the GHC 7.6.x ports requires a GHC 7.4.x bootstrap compiler at minimum.  Usually it is fine to have the same version as the port itself, but since rolling a new version of the bootstrap out takes time and space, it is a good idea to change it only when it is really required.
+* GHC has some requirement on the version of the bootstrap compiler, something like version `N.M` can be only built with a compiler of version `N.(M - 4) `at least.  For example, building the GHC 7.6.x ports requires a GHC 7.2.x bootstrap compiler at minimum.  Usually it is fine to have the same version as the port itself, but since rolling a new version of the bootstrap out takes time and space, it is a good idea to change it only when it is really required.
 
 * The version of the bootstrap compiler is controlled by the `BOOT_GHC_VERSION` variable in the `Makefile` of `lang/ghc`.  *This should be always in sync with the bootstraps available in the `distinfo` file.*
 
@@ -88,7 +88,7 @@ where `$LOCALBASE` is usually `/usr/local/`.
 
 Sometimes it may happen that the vanilla sources do not build properly, hence they have to be fixed up first.  For example, `integer-simple` (see configured above) suffer some build problems in version 7.6.3 (fortunately, this has been fixed since then, but the release is still has this bug...) that has to be addressed.  One may also experience build problems with the newer version of dependencies (such as `iconv(3)` symbols are shuffled around) which can be solved here.
 
-Again, no generic recipes can be given here.  Be careful, this step requires some familiarity with the GHC build system and the Haskell programming language itself.  Though, this step may be skipped in a lucky case :-)
+Again, no generic recipes can be given here.  Be careful, this step requires some familiarity with the GHC build system and the Haskell programming language itself.  Though, this step may be skipped in a lucky case :-)  For documentation on the build system and other internals of GHC, see the [GHC Developer Wiki](https://ghc.haskell.org/trac/ghc/wiki).
 
 ### Launching the Build
 
@@ -117,6 +117,6 @@ In order to add the bindist to the `lang/ghc` port, the bindist file has to be r
 # stat -f %z ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2 >> distinfo.txt
 ~~~~~
 
-Note that the ${GHC_ARCH} may be different from ${ARCH}.  Namely, the 64-bit x86 platform is called `x86_64` in GHC's terminology, while this is `amd64` for FreeBSD.
+Note that the `${GHC_ARCH}` may be different from `${ARCH}`.  Namely, the 64-bit x86 platform is called `x86_64` in GHC's terminology, while this is `amd64` for FreeBSD.
 
 Update `distinfo` with the contents of the generated `distinfo.txt` file under `lang/ghc`.  The `Makefile` for the port has to be also edited to accommodate the new file in the `DISTFILES` variable.
