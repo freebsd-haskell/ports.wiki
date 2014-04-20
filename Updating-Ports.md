@@ -24,7 +24,98 @@ Before launching `hsupdater` in GHCi, it has to be configured by creating a `hsu
 Most of the configurable settings (such as `dbdir` for the temporary package description database, `threads` for setting the number of concurrent download threads, or `updatesdir` for storing the updated version of the ports) are just fine.  That is, only `portsdir` should be modified.  So, replace `root_of_freebsd-haskell_tree` with the actual path of the `ports` clone.
 
 ~~~~~~
-cd hsporter
-cat hsupdater.conf.sample | sed 's|root_of_freebsd-haskell_tree|../ports|' > hsupdater.conf
+$ cd hsporter
+$ cat hsupdater.conf.sample | sed 's|root_of_freebsd-haskell_tree|../ports|' > hsupdater.conf
 ~~~~~~
+
+Create the `updates` and `db` directories, `hsupdater` may use them later.
+
+~~~~~~
+$ mkdir db updates
+~~~~~~
+
+## Updating with `hsupdater`
+
+After everything is set, use GHCi to launch `hsupdater`.  GHCi itself already implements a "shell-like" interface, so the interactive part of `hsupdater` is simply just a pack of Haskell functions that may be invoked from there.
+
+~~~~~~~
+$ ghci src-hsupdater/Main.hs
+~~~~~~~
+
+All the available commands start with the `cmd` prefix, so it is enough to type `cmd` and then press the Tab key to see a list of them.  (The `λ?` symbol here presents the GHCi prompt.)
+
+~~~~~~~
+λ? cmd<TAB>
+cmdDownloadUpdates           cmdPrintUpdateLogs
+cmdFetchCabal                cmdPrintUpdates
+cmdFetchLatestCabal          cmdPruneBy
+cmdGetLatestHackageVersions  cmdShowPruneableBy
+cmdIsVersionAllowed          cmdUpdatePortVersions
+cmdPrintCabalVersions
+~~~~~~~
+
+The commands themselves do not offer much help, rather their names and their types are trying to document what they are up to.  (Well, they are in Haskell, why do not use it for our advantage? :-))  For example, check the type of the `UpdatePortVersions` command.
+
+~~~~~~~
+λ? :type cmdUpdatePortVersions
+cmdUpdatePortVersions :: IO ()
+~~~~~~~
+
+This is `IO ()`, which means it is free to call it right away in the GHCi.  All the commands are "IO actions" in the Haskell terminology, an such IO actions may be evaluated inside the GHCi directly.
+
+### Cache the Port Versions
+
+So, first, cache the port versions with this command.  This will create a `portversions` file that contains the current versions of the ports in the configured tree.  The command may be invoked any time later when the ports in tree change.
+
+~~~~~~~~
+λ? cmdUpdatePortVersions
+~~~~~~~~
+
+### Build the Package Description Database
+
+Next, the `db` directory has to be populated with the latest version of Cabal package descriptions for each of the ported packages.
+
+~~~~~~~~
+λ? cmdGetLatestHackageVersions
+Initializing...
+Fetching new versions...
+Fetched: ALUT-2.3.0.1
+Fetched: BNFC-2.6.0.3
+[...]
+~~~~~~~~
+
+### Learn the New Updates
+
+After the package database has been built up, there is a command for finding out which packages have new versions available.
+
+~~~~~~~~
+λ? cmdPrintUpdates
+~~~~~~~~
+
+This command will give a list of all potentially outdated ports and show if moving to their currently known future version may be safe or not.  Based on this, the list items may have different variations:
+
+- *"Safe"* updates.
+
+  ~~~~~~~~
+  Boolean (devel)                  0.2          ---> 0.2.1
+  ~~~~~~~~
+
+  That is, the `devel/hs-Boolean` port is at version `0.2`, but it could be safely updated to `0.2.1`.
+
+- *"Unsafe"* updates.  They may be `U` (for `unsatisfied`) or `R` (for `restricts`).
+
+  ~~~~~~~~
+  base64-conduit (devel)           1.0.0        -/-> 1.0.0.1      (U: conduit)
+  ~~~~~~~~
+
+  The `devel/hs-base64-conduit` port is at version `1.0.0` and version `1.0.0.1` is available, but it is not recommended to update, because the latest known version of `conduit` is not supported by `base64-conduit`.
+
+  Similarly, the latest known version of `conduit` is not recommended as it restricts the update of `base64-conduit`.
+
+  ~~~~~~~~~
+  conduit (devel)                  1.0.11.1     -/-> 1.1.0.2      (R: base64-conduit)
+  ~~~~~~~~~
+
+Hence the update of `conduit` is considered "unsafe" because the currently available version of `base64-conduit` wants `conduit` of version greater than (or equal to) `1.0` but lesser than `1.1`.  (This restriction is encoded in the corresponding package description.)
+
 
