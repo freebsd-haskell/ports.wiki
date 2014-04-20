@@ -42,3 +42,5 @@ Despite its name, the `hsporter` repository accommodates two tools:
 
     Thanks to `bsd.cabal.mk`, the port will then be able to tell if some dependency is missing.  Repeat the process for all the dependencies.  Do not forget to commit each of the ports separately.
 
+- `hsupdater`, which is to update the ports.  It can be run either as an non-interactive standalone tool from the command line or as an interactive tool from GHCi.  Running from GHCi is recommended and detailed below.
+
