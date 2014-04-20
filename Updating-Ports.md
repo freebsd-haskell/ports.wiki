@@ -144,4 +144,26 @@ There are multiple solutions to this problem.
   base64-conduit (devel)           1.0.0        ---> 1.0.0.1
   ~~~~~~~~
 
-- Try finding a configuration of versions without conflicts.
+- Try finding a configuration of versions without conflicts with the aid of the tool.  The `ShowPruneableBy` and the `PruneBy` commands can respectively show and prune the updates along the version restrictions automatically.
+
+  ~~~~~~~~
+  λ? cmdShowPruneableBy allPruneableUpdates
+  [...]
+  conduit-1.0.11.1
+  [...]
+  λ? cmdPruneBy allPruneableUpdates 
+  Initializing...
+  [...]
+  Pruned: conduit-1.0.11.1
+  [...]
+  ~~~~~~~~
+
+  This may be repeated multiple times in order to reach a configuration where there are no update conflicts at all.  Note that the final configuration may not contain any updates as a potential result.  Thus the automatic pruning of updates gives a more or the less reliable but also a very conservative recommendation on how to update the ports.
+
+- Experiment with finding the latest and greatest but non-conflicting updates, with some automated help.  In this case, the `PruneBy` command should be used with the `pruneableFor` function instead.  There, a package and its version should be specified and the tool prunes the versions of all the dependencies.  This is especially handy for ports with a numerous dependencies.
+
+  For example, the updates for the latest version of `yesod-platform` can be ironed out in a single moment.
+
+  ~~~~~~~~
+  λ? cmdPruneBy (pruneableFor "yesod-platform" "1.2.10")
+  ~~~~~~~~
