@@ -1,4 +1,4 @@
-Using `hsporter` requires installation via Cabal:
+The Haskell Porter tool, or `hsporter` for short, is a standalone command-line tool to (almost) automatically turn Haskell Cabal packages, right from the [HackageDB](http://hackage.haskell.org/), into FreeBSD ports.  Using `hsporter` requires installation via Cabal:
 
 ~~~~~~~
 $ git clone http://github.com/freebsd-haskell/hsporter
