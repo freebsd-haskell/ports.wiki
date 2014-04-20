@@ -94,7 +94,7 @@ After the package database has been built up, there is a command for finding out
 
 This command will give a list of all potentially outdated ports and show if moving to their currently known future version may be safe or not.  Based on this, the list items may have different variations:
 
-- *"Safe"* updates.
+- *"Safe"* updates.  Nothing special has to be done, everything is fine.
 
   ~~~~~~~~
   Boolean (devel)                  0.2          ---> 0.2.1
@@ -102,7 +102,7 @@ This command will give a list of all potentially outdated ports and show if movi
 
   That is, the `devel/hs-Boolean` port is at version `0.2`, but it could be safely updated to `0.2.1`.
 
-- *"Unsafe"* updates.  They may be `U` (for `unsatisfied`) or `R` (for `restricts`).
+- *"Unsafe"* updates.  Some of the port cannot be reliably moved to a newer version.  They may be tagged by `U` (for `unsatisfied`) or `R` (for `restricts`).
 
   ~~~~~~~~
   base64-conduit (devel)           1.0.0        -/-> 1.0.0.1      (U: conduit)
@@ -118,4 +118,30 @@ This command will give a list of all potentially outdated ports and show if movi
 
 Hence the update of `conduit` is considered "unsafe" because the currently available version of `base64-conduit` wants `conduit` of version greater than (or equal to) `1.0` but lesser than `1.1`.  (This restriction is encoded in the corresponding package description.)
 
+### Resolve Update Conflicts
 
+There are multiple solutions to this problem.
+
+- Do not care about the conflicts, but patch the package descriptions in the port, therefore force that version of the package to be used.  This may work in some cases, as certain packages can work with dependencies not satisfying the version requirements strictly.  If the port has been already patched to work like this, the same strategy may be maintained for the later updates.
+
+- Try finding a future version that satisfy the version requirements manually.
+
+  ~~~~~~~~
+  λ? cmdPrintCabalVersions "conduit"
+  [...] 1.0.17.1, [...] 1.1.0, 1.1.0.1, 1.1.0.2
+  ~~~~~~~~
+
+  The `PrintCabalVersions` can print all the past and future versions for the given Cabal package, so an appropriate version may be selected.  In the example, `1.0.17.1` appears to be a right version for `conduit`.  The `FetchCabal` command may be used to step back to that version instead.
+
+  ~~~~~~~~
+  λ? cmdFetchCabal "conduit" "1.0.17.1"
+  Fetching conduit-1.0.17.1...done.
+  ~~~~~~~~
+
+  Now updating `base64-conduit` becomes safe.
+
+  ~~~~~~~~
+  base64-conduit (devel)           1.0.0        ---> 1.0.0.1
+  ~~~~~~~~
+
+- Try finding a configuration of versions without conflicts.
