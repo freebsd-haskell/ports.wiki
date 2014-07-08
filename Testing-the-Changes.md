@@ -11,7 +11,7 @@ Poudriére a is a tool to test the packaging process and build binary packages i
 # make install clean
 ~~~~~
 
-Poudriére can work with and without `zfs(8)`, and it can also utilize `tmpfs(5)` for the better performance.  Setting up `tmpfs(5)` is highly recommended as it greatly reduces the time required for bulk builds.  Poudriére can also do builds in parallel, so many-core systems are also certainly useful to have.  Once `poudriére` is installed, remember to configure it to your needs, the details will not be discussed here.
+Poudriére can work with and without `zfs(8)`, and it can also utilize `tmpfs(5)` for the better performance.  Setting up `tmpfs(5)` is highly recommended as it greatly reduces the time required for bulk builds.  Poudriére can also do builds in parallel and for different architectures, so many-core `amd64` systems are also certainly useful to have.  Once `poudriére` is installed, remember to configure it to your needs, the details will not be discussed here.
 
 #### Creating Jails
 
