@@ -1,6 +1,6 @@
 ## Preparations
 
-Remember to [integrate with the Ports Collection](Integrating-with-the-Ports-Collection) before attempting to do updates to the ports in the development repository.  The integration step should be done anyway, but it could be much more tedious to do after the ports have been updated.
+Remember to [[integrate with the Ports Collection|Integrating-with-the-Ports-Collection]] before attempting to do updates to the ports in the development repository.  The integration step should be done anyway, but it could be much more tedious to do after the ports have been updated.
 
 Once it is done, have the "Haskell Porter" tool (see the [`hsporter` repository](https://github.com/freebsd-haskell/hsporter)) ready and working.  In order to do so, clone all the required repositories (note that the `ports` repository may be already present, everything is described from scratch here).
 
