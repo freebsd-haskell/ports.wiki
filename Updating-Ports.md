@@ -198,6 +198,15 @@ $ env PORTSDIR=../hsporter/updates sh ../hsmtk/merge-trees-sdiff.sh
 
 After the updates have been merged into the ports tree, use `git` to commit each of the ports updates *individually*.  This is highly recommended in order to keep the log clear.  Thanks to `git`, the updates will be atomic as result of pushing anyway.
 
+Before committing, it is recommended to check if the `distinfo` and the dependencies are correct, together with checking the changes to be committed.
+
+~~~~
+$ make checksum -C devel/hs-base64-conduit
+$ git diff devel/hs-base64-conduit
+~~~~
+
+If everything looks all right, commit the changes.
+
 ~~~~
 $ git commit -m "devel/hs-base64-conduit: 1.0.0 --> 1.0.0.1" devel/hs-base64-conduit
 ~~~~
