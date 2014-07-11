@@ -1,6 +1,6 @@
 ## Prerequisites
 
-As described below, testing the changes to the  [`ports` repository](https://github.com/freebsd-haskell/ports) assumes the presence of [portshaker](http://www.freshports.org/ports-mgmt/portshaker), [poudriére](http://www.freshports.org/ports-mgmt/poudriere), and [git](http://freshports.org/devel/git).  For the sake of completeness, we will briefly present their configuration as well.  If this is all set, just skip to the "The Basic Routine" section.
+As described below, testing changes or producing binary packages to the  [`ports` repository](https://github.com/freebsd-haskell/ports) assumes the presence of [portshaker](http://www.freshports.org/ports-mgmt/portshaker), [poudriére](http://www.freshports.org/ports-mgmt/poudriere), and [git](http://freshports.org/devel/git).  For the sake of completeness, we will briefly present their configuration as well.  If this is all set, just skip to the "The Basic Routine" section.
 
 ### Poudriére
 
@@ -15,7 +15,7 @@ Poudriére can work with and without `zfs(8)`, and it can also utilize `tmpfs(5)
 
 #### Creating Jails
 
-In general, it is suggested to create jails for all combination of supported architectures and major operating system version.  Currently, they are as follows: FreeBSD 8, 9, 10 and `i386` and `amd64`.  Note that, for each major branch, the oldest supported minor version has to be picked in order to maintain ABI compatibility for the produced packages.  That is, the following jails shall be created: FreeBSD 8.4, FreeBSD 9.1, and FreeBSD 10.0 for both `i386` and `amd64`.
+In general, it is suggested to create jails for all combination of supported architectures and major operating system version.  Currently, they are as follows: FreeBSD 8, 9, 10 and `i386` and `amd64`.  Note that, for each major branch, the [oldest supported minor version](http://www.freebsd.org/security/security.html#sup) has to be picked in order to maintain ABI compatibility for the produced packages.  According to this, as the time of writing, the following jails shall be created: FreeBSD 8.4, FreeBSD 9.1, and FreeBSD 10.0 for both `i386` and `amd64`.
 
 ~~~~~
 # poudriere jail -c -j 84i386 -a i386 -v 8.4-RELEASE -m ftp
@@ -68,7 +68,7 @@ Obviously, both `$PORTDIR` and `$LOCALBASE` have to be replaced with their actua
 # chmod +x $LOCALBASE/etc/portshaker.d/haskell
 ~~~~
 
-### `git`
+### `git` (testing only)
 
 Another important component of the procedure is `git`.  It is used because the development overlay is maintained with `git`, and it is quite convenient to use the same repository but on a different server.  This is the server which will be simply referenced as `$staging_server`.  This is the system that is assumed to be used for testing, it shall have `poudriére` and `portshaker` installed as well.
 
@@ -92,7 +92,7 @@ All right, that is all about the basic setup.
 
 By the assumptions described in the section about the prerequisites, the everyday routine would be as follows.
 
-### Staging the Changes
+### Staging the Changes (testing only)
 
 First, the untested changes, recorded as `git` commits, should be transferred to the staging server.  This is where the use of `git` and the previously set `stage` remote come handy.
 
@@ -120,11 +120,27 @@ Because the `git` clone may have a different history due to rebases, the whole c
 
 ~~~~
 # rm -rf /var/cache/portshaker/haskell
+~~~~
+
+(either) for testing:
+
+~~~~
 # git clone $staging_repository /var/cache/portshaker/haskell
+~~~~
+
+(or) for producing binary packages:
+
+~~~~
+# git clone https://github.com/freebsd-haskell/ports /var/cache/portshaker/haskell
+~~~~
+
+Finally:
+
+~~~~
 # yes i | portshaker -v -m haskell
 ~~~~
 
-### Launching the Build
+### Launching the Build (testing only)
 
 When the merging has completed, `poudriére` is ready to be launched.  However, before we would do so, a list of ports to be tested has to be compiled.  Those are the ports that are stored in the development overlay, so `find(1)` is used create an up-to-date list of them.  The `lang/ghc` port is omitted on purpose, it does not have to be rebuilt if not necessary.
 
@@ -140,6 +156,50 @@ Use the previously created list of ports and choose a jail for the run.  Remembe
 # poudriere bulk -f freebsd-haskell.ports -j 91amd64 -t -p haskell
 ~~~~
 
-### Evaluation
+#### Evaluation
 
 Check the resulting logs, test with other jails.  In case of errors, investigate the causes, fix the problem and repeat the whole procedure.
+
+### Producing Packages
+
+In case of binary package building, the goal is to provide `pkg(8)` repositories for the users.  This step is recommended to provide packages for wider testing, ideally coupled with a Call for Testing announced on the [`freebsd-ports` mailing list](http://lists.freebsd.org/pipermail/freebsd-ports/).  It is similar to regular testing, but checking for leftovers, that is, the `-t` flag can be safely omitted.  This can be also taken as a final testing to see if every package builds on every possible platform.
+
+However, this time packages for every jails shall be built &mdash; the following commands are recommended to be put in a script.  This may take a while, depending on the hardware available.
+
+~~~~
+# find /var/cache/portshaker/haskell -depth 2 | cut -d '/' -f6- | grep -v ^\.git | sort > freebsd-haskell.ports
+# poudriere bulk -c -f freebsd-haskell.ports -j 84amd64 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 84i386 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 91amd64 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 91i386 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 100amd64 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 100i386 -p haskell
+~~~~
+
+Once the packages have been built, a webserver is needed to serve packages, for example [`www/nginx`](http://www.freshports.org/www/nginx).  Poudriére stores the generated packages under `$LOCALBASE/poudriere/data/packages/$jail-$portstree`.  Those are the directories what should be published.  For the directories, a possible layout is as follows.  Here, `$DOCUMENT_ROOT` is the path of the document root, as configured in `nginx`.
+
+~~~~~
+location / {
+  root $DOCUMENT_ROOT;
+  autoindex on;
+}
+~~~~~
+
+and the directories in the file system:
+
+~~~~~
+$DOCUMENT_ROOT/freebsd:$MAJOR:$ARCH
+~~~~~
+
+where `$MAJOR` is `8`, `9`, `10` and `$ARCH` is `x86:32` (`i386`) and `x86:64` (`amd64`), respectively.  Under those directories, it is recommended to have the packages created by `poudriére` in directories marked with dates.  Then a symbolic to the latest one could be placed as `Latest`.  An example of this layout can be found on [`pkg.freebsd.org`](http://pkg.freebsd.org/).
+
+As a result, the following `pkg(8)` repository configuration should just work out of the box.
+
+~~~~~
+Haskell: {
+  url: "$pkg_url/${ABI}/latest",
+  enabled: yes
+}
+~~~~~
+
+where `$pkg_url` is the URL of the server which is publishing the binary packages.  Note that the `${ABI}` string should not replaced for anything.  It is meant to be verbatim, that is how `pkg(8)` works.
