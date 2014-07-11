@@ -167,3 +167,45 @@ There are multiple solutions to this problem.
   ~~~~~~~~
   λ? cmdPruneBy (pruneableFor "yesod-platform" "1.2.10")
   ~~~~~~~~
+
+### Downloading Port Updates
+
+Once the future port versions have been set, `hsporter` could be used to download the updated versions and generate the corresponding FreeBSD port files for them.
+~~~~~
+λ? cmdDownloadUpdates
+Update starts.
+Downloaded: base64-conduit (devel) (1.0.0 -> 1.0.0.1)
+[...]
+Update finished.
+~~~~~
+
+The resulting files are placed to the `updates` directory, configured earlier.    Note that they are not ready to be used directly, although they could be used for doing the updates, as it will be shown below.  The GHCi session is over for now, let us quit.
+
+~~~~~
+λ? :quit
+cd ..
+~~~~~
+
+## Merging the Updates
+
+~~~~
+$ git clone http://github.com/freebsd-haskell/hsmtk
+$ cd ports
+$ env PORTSDIR=../hsporter/updates sh ../hsmtk/merge-trees-sdiff.sh
+~~~~
+
+## Committing the Updates
+
+After the updates have been merged into the ports tree, use `git` to commit each of the ports updates *individually*.  This is highly recommended in order to keep the log clear.  Thanks to `git`, the updates will be atomic as result of pushing anyway.
+
+~~~~
+$ git commit -m "devel/hs-base64-conduit: 1.0.0 --> 1.0.0.1" devel/hs-base64-conduit
+~~~~
+
+Although, note that, with the help of `hsupdater`, the commit logs could be conveniently generated from the list of updates.  They could be then copied and pasted to the command line when committing the updates with `git`.
+
+~~~~
+λ? cmdPrintUpdateLogs
+devel/hs-base64-conduit: 1.0.0 --> 1.0.0.1
+[...]
+~~~~
