@@ -10,7 +10,7 @@ We would like acknowledge the support of the [FreeBSD Donations Team](http://www
 
 # Links
 
- * [GNATS PRs](http://www.freebsd.org/cgi/query-pr-summary.cgi?responsible=haskell)
+ * [Bugzilla tickets](https://bugs.freebsd.org/bugzilla/buglist.cgi?bug_status=__open__&content=haskell&no_redirect=1&order=relevance%20desc&product=Ports%20Tree&query_format=specific)
  * [FreeBSD Haskell Ports](http://www.freebsd.org/ports/haskell.html)
  * [Latest official GHC binary distribution tarballs for FreeBSD (7.8.3)] (http://www.haskell.org/ghc/download_ghc_7_8_3.html#freebsd)
  * [Developer ports repository (portshaker)](https://github.com/freebsd-haskell/freebsd-haskell)
