@@ -12,9 +12,9 @@ We would like acknowledge the support of the [FreeBSD Donations Team](http://www
 
  * [GNATS PRs](http://www.freebsd.org/cgi/query-pr-summary.cgi?responsible=haskell)
  * [FreeBSD Haskell Ports](http://www.freebsd.org/ports/haskell.html)
- * [Latest official GHC binary distribution tarballs for FreeBSD (7.6.3)] (http://www.haskell.org/ghc/download_ghc_7_6_3.html#freebsd)
+ * [Latest official GHC binary distribution tarballs for FreeBSD (7.8.3)] (http://www.haskell.org/ghc/download_ghc_7_8_3.html#freebsd)
  * [Developer ports repository (portshaker)](https://github.com/freebsd-haskell/freebsd-haskell)
  * [Maintainer's toolkit](https://github.com/freebsd-haskell/hsmtk)
  * [HsPorter: Automatic Conversion of Cabal packages to FreeBSD ports](https://github.com/freebsd-haskell/hsporter)
- * [head and stable, 8.x, i386 & amd64](http://haskell.inf.elte.hu/builders)
+ * [head, 8.4 or later, i386 & amd64](http://haskell.inf.elte.hu/builders)
  * [Building GHC on FreeBSD](http://hackage.haskell.org/trac/ghc/wiki/Building/Preparation/FreeBSD)
