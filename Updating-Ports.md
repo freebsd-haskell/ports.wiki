@@ -188,11 +188,20 @@ cd ..
 
 ## Merging the Updates
 
+As the next step, the updates shall be merged back to the development repository.  For doing so, the `merge-trees-sdiff.sh` script can be used from the [`hsmtk` repository](https://github.com/freebsd-haskell/hsmtk).
+
 ~~~~
 $ git clone http://github.com/freebsd-haskell/hsmtk
+~~~~
+
+Note that this script can be also useful for [[integrating with the Ports Collection|Integrating-with-the-Ports-Collection]].  Actually, a similar action is needed, but the direction is the reverse this time.  That is why the `PORTSDIR` environment variable has to be set accordingly.
+
+~~~~
 $ cd ports
 $ env PORTSDIR=../hsporter/updates sh ../hsmtk/merge-trees-sdiff.sh
 ~~~~
+
+Be careful with the merges, though.  The `hsporter` tool will not always be able to provide complete conversion of Cabal packages, some reviewing and manual post-processing is often recommended.  But the combination of these two tools can greatly reduce the complexity of the updates.
 
 ## Committing the Updates
 
@@ -201,7 +210,7 @@ After the updates have been merged into the ports tree, use `git` to commit each
 Before committing, it is recommended to check if the `distinfo` and the dependencies are correct, together with checking the changes to be committed.
 
 ~~~~
-$ make checksum -C devel/hs-base64-conduit
+# make checksum -C devel/hs-base64-conduit
 $ git diff devel/hs-base64-conduit
 ~~~~
 
