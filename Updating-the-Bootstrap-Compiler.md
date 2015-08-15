@@ -10,7 +10,7 @@ GHC needs a working GHC in order to be built.  This is currently solved by havin
 
 * The bootstrap compiler is a lite version of the original compiler, without documentation and with the less (base system and port) dependencies as possible.  However, those dependencies may change inevitably.  *In this case, the bootstrap for the affected versions and architectures must be rebuilt and `lang/ghc` must be updated.*
 
-* *The bootstraps shall be available for all supported operating system versions and architectures.*  As of the time of writing, this is 8.x (8.4), 9.x (9.1), 10.x (10.0), and `head`, for `i386` (32-bit) and `amd64` (64-bit).  This means one shall maintain the bootstraps separately for every possible combination.
+* *The bootstraps shall be available for all supported operating system versions and architectures.*  As of the time of writing, this is 9.x (9.3), 10.x (10.1), and `head`, for `i386` (32-bit) and `amd64` (64-bit).  This means one shall maintain the bootstraps separately for every possible combination.
 
 * A pre-built binary for the compiler may be fetched from the [GHC web site](http://haskell.org/ghc) which may be then used for bootstrapping.  It shall work for 8.4-RELEASE or later systems, although one may need to hack it around a bit (like installing the `misc/compat8x` port on non-8.x systems) to make it work.
 
@@ -24,15 +24,15 @@ The following assumptions must be held for the build environment:
 
 * It must be a *clean* build environment, containing only the software components there are indispensable for the build.  Hence setting up a separate `jail(8)` or `chroot(8)` environment for this purpose is *highly recommended*.  The details of this is not elaborated here.
 
-* All the build tools must be available.  This also means that *if any of the run-time dependencies change in any incompatible way, a new bootstrap is needed*.  Currently this is only `libiconv`, but only on pre-10.x systems.
+* All the build tools must be available.  This also means that *if any of the run-time dependencies change in any incompatible way, a new bootstrap is needed*.
 
-  * `converters/libiconv` (on pre-10.x systems only)
+  * `converters/libiconv`
   * `devel/autoconf`
   * `devel/automake`
   * `devel/binutils`
   * `devel/gmake`
   * `lang/gcc`
-  * `lang/perl5.16` 
+  * `lang/perl5.20` 
   * Some working version of GHC (see the Generic Notes above).
 
 Note that the most problems will probably be with the last item, the *working* version of GHC.  For this, there is no generic recipe.  Try to make it work at all costs, otherwise it will not be possible to rebuild the bootstrap for the port.
@@ -43,50 +43,46 @@ GHC sources, along with the pre-built binaries, can be found at its web site, in
 
     http://www.haskell.org/ghc/dist/
 
-For example, fetching the sources for version `7.6.3` can be done by:
+For example, fetching the sources for version `7.10.2` can be done by:
 
 ~~~~
-# fetch http://www.haskell.org/ghc/dist/7.6.3/ghc-7.6.3-src.tar.bz2
+# fetch http://www.haskell.org/ghc/dist/7.10.2/ghc-7.10.2-src.tar.xz
 ~~~~
 
-Note that only the `ghc-${GHC_VERSION}-src.tar.bz2` file is needed.  Once it is downloaded, just unpack it:
+Note that only the `ghc-${GHC_VERSION}-src.tar.xz` file is needed.  Once it is downloaded, just unpack it:
 
 ~~~~
-# tar -xf ghc-7.6.3-src.tar.bz2
+# tar -xf ghc-7.10.2-src.tar.xz
 ~~~~
 
 ### Configuring the Build
 
-Before running the associated `configure` script, a customized `build.mk` file shall be created under the `mk` directory in the GHC source tree.  This will help to cut down on the dependencies and build the lite version of the compiler.  Note that the full list of build loptions can be found in the `mk/build.mk.sample` file.
+Before running the associated `configure` script, a customized `build.mk` file shall be created under the `mk` directory in the GHC source tree.  This will help to cut down on the dependencies and build the lite version of the compiler.  Note that the full list of build options can be found in the `mk/build.mk.sample` file.
 
 ~~~~
-# cd ghc-7.6.3
+# cd ghc-7.10.2
 # echo GhcLibWays = v > mk/build.mk
 # echo XMLDocWays = >> mk/build.mk
 # echo HADDOCK_DOCS = >> mk/build.mk
 # echo HSCOLOUR_SRCS = >> mk/build.mk
 # echo INTEGER_LIBRARY = integer-simple >> mk/build.mk
+# echo DYNAMIC_GHC_PROGRAMS = >> mk/build.mk
 # echo 'BIN_DIST_NAME = ghc-$(ProjectVersion)-boot' >> mk/build.mk
 # echo 'BIN_DIST_TAR  = ghc-$(ProjectVersion)-boot.tar' >> mk/build.mk
 ~~~~
 
-Now the `configure` script may be run.  On pre-10.x systems, the path of include and library directories for `iconv(3)` must be also specified:
+Now the `configure` script may be run.
 
 ~~~~
-# env CC=gcc47 ./configure --with-iconv-includes=$LOCALBASE/include --with-iconv-libraries=$LOCALBASE/lib \
-~~~~
-
-so as the path for GCC and `ld(1)` from binutils:
-
-~~~~
-  --with-gcc=gcc47 --with-ld=$LOCALBASE/bin/ld
+# env CC=gcc48 ./configure --with-iconv-includes=$LOCALBASE/include --with-iconv-libraries=$LOCALBASE/lib \
+  --with-gcc=$LOCALBASE/bin/gcc48 --with-ld=$LOCALBASE/bin/ld
 ~~~~
 
 where `$LOCALBASE` is usually `/usr/local/`.
 
 ### Patching the Sources
 
-Sometimes it may happen that the vanilla sources do not build properly, hence they have to be fixed up first.  For example, `integer-simple` (see configured above) suffer some build problems in version 7.6.3 (fortunately, this has been fixed since then, but the release is still has this bug...) that has to be addressed.  One may also experience build problems with the newer version of dependencies (such as `iconv(3)` symbols are shuffled around) which can be solved here.
+Sometimes it may happen that the vanilla sources do not build properly, hence they have to be fixed up first.  For example, `integer-simple` suffered some build problems in version 7.6.3 that has to be addressed.  (Fortunately, this has been fixed since then, but the release is still had this bug...)  One may also experience build problems with the newer version of dependencies (such as `iconv(3)` symbols are shuffled around) which can be solved here.
 
 Again, no generic recipes can be given here.  Be careful, this step requires some familiarity with the GHC build system and the Haskell programming language itself.  Though, this step may be skipped in a lucky case :-)  For documentation on the build system and other internals of GHC, see the [GHC Developer Wiki](https://ghc.haskell.org/trac/ghc/wiki).
 
@@ -100,10 +96,10 @@ After the configuration has completed, simply launch GNU `make(1)`, even on mult
 
 ### Creating the Bindist File
 
-Once the build has finished without problems, the bootstrap distribution shall be built.  This is what GHC calls "binary distribution" or "bindist".  Thus it is done by invoking the `binary-dist` `make(1)` target.
+Once the build has finished without problems, the bootstrap distribution shall be built.  This is what GHC calls "binary distribution" or "bindist".  Thus it is done by invoking the `binary-dist` `make(1)` target.  Here, the `TAR_COMP` variable is also recommended to set to `xz` so the resulting tarball will be compressed with `xz(1)` and becomes smaller in size (but it will take more time to create).
 
 ~~~~~
-# gmake binary-dist
+# gmake binary-dist TAR_COMP=xz
 ~~~~~
 
 ### Adding the Bindist to the Port
@@ -111,10 +107,10 @@ Once the build has finished without problems, the bootstrap distribution shall b
 In order to add the bindist to the `lang/ghc` port, the bindist file has to be renamed and the associated `distfile` information (SHA256 checksum and file size) has to be generated for it.
 
 ~~~~~
-# mv ghc-${GHC_VERSION}-boot-${GHC_ARCH}-unknown-freebsd.tar.bz2 ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2
-# sha256 ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2 > distinfo.txt
-# echo -n "SIZE (ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2) = " >> distinfo.txt
-# stat -f %z ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.bz2 >> distinfo.txt
+# mv ghc-${GHC_VERSION}-boot-${GHC_ARCH}-unknown-freebsd.tar.xz ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.xz
+# sha256 ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.xz > distinfo.txt
+# echo -n "SIZE (ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.xz) = " >> distinfo.txt
+# stat -f %z ghc-${GHC_VERSION}-${ARCH}-freebsd${FREEBSD_MAJOR_VERSION}-boot.tar.xz >> distinfo.txt
 ~~~~~
 
 Note that the `${GHC_ARCH}` may be different from `${ARCH}`.  Namely, the 64-bit x86 platform is called `x86_64` in GHC's terminology, while this is `amd64` for FreeBSD.
