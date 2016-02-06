@@ -11,19 +11,17 @@ Poudriére a is a tool to test the packaging process and build binary packages i
 # make install clean
 ~~~~~
 
-Poudriére can work with and without `zfs(8)`, and it can also utilize `tmpfs(5)` for the better performance.  Setting up `tmpfs(5)` is highly recommended as it greatly reduces the time required for bulk builds.  Poudriére can also do builds in parallel and for different architectures, so many-core `amd64` systems are also certainly useful to have.  Once `poudriére` is installed, remember to configure it to your needs, the details will not be discussed here.
+Poudriére can work with and without `zfs(8)`, and it can also utilize `tmpfs(5)` for the better performance.  Setting up `tmpfs(5)` is highly recommended as it greatly reduces the time required for bulk builds.  Poudriére can also do builds in parallel and for different architectures, so many-core `amd64` systems are also certainly useful to have.  Once `poudriere` is installed, remember to configure it to your needs, the details will not be discussed here.
 
 #### Creating Jails
 
-In general, it is suggested to create jails for all combination of supported architectures and major operating system version.  Currently, they are as follows: FreeBSD 8, 9, 10 and `i386` and `amd64`.  Note that, for each major branch, the [oldest supported minor version](http://www.freebsd.org/security/security.html#sup) has to be picked in order to maintain ABI compatibility for the produced packages.  According to this, as the time of writing, the following jails shall be created: FreeBSD 8.4, FreeBSD 9.1, and FreeBSD 10.0 for both `i386` and `amd64`.
+In general, it is suggested to create jails for all combination of supported architectures and major operating system version.  Currently, they are as follows: FreeBSD 8, 9, 10 and `i386` and `amd64`.  Note that, for each major branch, the [oldest supported minor version](http://www.freebsd.org/security/security.html#sup) has to be picked in order to maintain ABI compatibility for the produced packages.  According to this, as the time of writing, the following jails shall be created: FreeBSD 9.3, and FreeBSD 10.1 for both `i386` and `amd64`.
 
 ~~~~~
-# poudriere jail -c -j 84i386 -a i386 -v 8.4-RELEASE -m ftp
-# poudriere jail -c -j 84amd64 -a amd64 -v 8.4-RELEASE -m ftp
-# poudriere jail -c -j 91i386 -a i386 -v 9.1-RELEASE -m ftp
-# poudriere jail -c -j 91amd64 -a amd64 -v 9.1-RELEASE -m ftp
-# poudriere jail -c -j 100i386 -a i386 -v 10.0-RELEASE -m ftp
-# poudriere jail -c -j 100amd64 -a amd64 -v 10.0-RELEASE -m ftp
+# poudriere jail -c -j 93i386 -a i386 -v 9.3-RELEASE -m ftp
+# poudriere jail -c -j 93amd64 -a amd64 -v 9.3-RELEASE -m ftp
+# poudriere jail -c -j 101i386 -a i386 -v 10.1-RELEASE -m ftp
+# poudriere jail -c -j 101amd64 -a amd64 -v 10.1-RELEASE -m ftp
 ~~~~~
 
 #### Creating a Ports Tree
@@ -36,7 +34,7 @@ In addition to jails, there is a ports tree needed.  Poudriére creates a `defau
 
 ### Portshaker
 
-Similarly to `poudriére`, `portshaker` has to be installed from the Ports Collection.  It can be used for maintaining only an overlay for the ports tree, instead of the full tree.  Hence `portshaker` takes two or more trees and merges them into a single one.  This way one does not have to track the changes outside of the set of the maintained ports.
+Similarly to `poudriere`, `portshaker` has to be installed from the Ports Collection.  It can be used for maintaining only an overlay for the ports tree, instead of the full tree.  Hence `portshaker` takes two or more trees and merges them into a single one.  This way one does not have to track the changes outside of the set of the maintained ports.
 ~~~~~
 # cd /usr/ports/ports-mgmt/portshaker
 # make install clean
@@ -46,7 +44,7 @@ However, there may be conflicts, when the same port exists in multiple trees.  I
 
 #### Configuring a Ports Overlay
 
-The `haskell` ports tree of `poudriére` has to be configured in the configuration file of `portshaker`, which is `$LOCALBASE/etc/portshaker.conf`.  Note that, due to mistakes in the `portshaker` port, it likes to overwrite this file with the defaults on install/reinstall/upgrade.  Make sure to create a backup of this file, once it is done.
+The `haskell` ports tree of `poudriere` has to be configured in the configuration file of `portshaker`, which is `$LOCALBASE/etc/portshaker.conf`.  Note that, due to mistakes in the `portshaker` port, it likes to overwrite this file with the defaults on install/reinstall/upgrade.  Make sure to create a backup of this file, once it is done.
 
 The following lines have to be present in the configuration file.
 
@@ -61,7 +59,7 @@ haskell_poudriere_tree="haskell"
 haskell_merge_from="ports haskell"
 ~~~
 
-Obviously, both `$PORTDIR` and `$LOCALBASE` have to be replaced with their actual values.  Do not attempt to use `portshaker` itself to update the `haskell` tree -- it will be used in a non-standard way, see below.  Instead, only a dummy script is created:
+Obviously, both `$PORTDIR` and `$LOCALBASE` have to be replaced with their actual values.  Do not attempt to use `portshaker` itself to update the `haskell` tree &mdash; it will be used in a non-standard way, see below.  Instead, only a dummy script is created:
 
 ~~~~
 # echo > $LOCALBASE/etc/portshaker.d/haskell
@@ -70,7 +68,7 @@ Obviously, both `$PORTDIR` and `$LOCALBASE` have to be replaced with their actua
 
 ### `git` (testing only)
 
-Another important component of the procedure is `git`.  It is used because the development overlay is maintained with `git`, and it is quite convenient to use the same repository but on a different server.  This is the server which will be simply referenced as `$staging_server`.  This is the system that is assumed to be used for testing, it shall have `poudriére` and `portshaker` installed as well.
+Another important component of the procedure is `git`.  It is used because the development overlay is maintained with `git`, and it is quite convenient to use the same repository but on a different server.  This is the server which will be simply referenced as `$staging_server`.  This is the system that is assumed to be used for testing, it shall have `poudriere` and `portshaker` installed as well.
 
 That is also where a directory for the staging git repository shall set up.  That is what will be called `$staging_repository`.  It is a regular directory where a bare `git` repository shall be created, which would be used as a target for pushing.
 
@@ -108,7 +106,7 @@ $ git push stage --force
 
 ### Merging
 
-Before launching the build, the `poudriére` ports tree has to be merged.  Since this is the result of merging the Ports Collection with the Haskell ports development overlay, it is recommended to update the FreeBSD ports tree to its latest version first.  In case of repeated testing in a short time period, this step could be safely omitted.
+Before launching the build, the `poudriere` ports tree has to be merged.  Since this is the result of merging the Ports Collection with the Haskell ports development overlay, it is recommended to update the FreeBSD ports tree to its latest version first.  In case of repeated testing in a short time period, this step could be safely omitted.
 
 Note that the steps from now on will be happening on the staging server.
 
@@ -142,9 +140,9 @@ Finally:
 
 ### Launching the Build (testing only)
 
-When the merging has completed, `poudriére` is ready to be launched.  However, before we would do so, a list of ports to be tested has to be compiled.  Those are the ports that are stored in the development overlay, so `find(1)` is used create an up-to-date list of them.  The `lang/ghc` port is omitted on purpose, it does not have to be rebuilt if not necessary.
+When the merging has completed, `poudriere` is ready to be launched.  However, before we would do so, a list of ports to be tested has to be compiled.  Those are the ports that are stored in the development overlay, so `find(1)` is used create an up-to-date list of them.  The `lang/ghc` port is omitted on purpose, it does not have to be rebuilt if not necessary.
 
-However, note well that all the Haskell ports is listed: this also has a purpose.  Haskell ports are often interconnected, that is why all the ports have to be verified for building.  A full build indeed takes some time to complete, but it is important to catch such mistakes as soon as possible.  Thanks to `poudriére`, ports are rebuilt only when it is really required, in incremental fashion.
+However, note well that all the Haskell ports is listed: this also has a purpose.  Haskell ports are often interconnected, that is why all the ports have to be verified for building.  A full build indeed takes some time to complete, but it is important to catch such mistakes as soon as possible.  Thanks to `poudriere`, ports are rebuilt only when it is really required, in incremental fashion.
 
 ~~~~
 # find /var/cache/portshaker/haskell -depth 2 | cut -d '/' -f6- | grep -v ^\.git | grep -v "lang/ghc" | sort > freebsd-haskell.ports
@@ -153,7 +151,7 @@ However, note well that all the Haskell ports is listed: this also has a purpose
 Use the previously created list of ports and choose a jail for the run.  Remember to add the `-t` flag for `poudriere` to allow it to test for verifying the packaging lists.  Sometimes it is useful to add the `-c` flag to clean up all the previously built binary packages before starting the build.
 
 ~~~~
-# poudriere bulk -f freebsd-haskell.ports -j 91amd64 -t -p haskell
+# poudriere bulk -f freebsd-haskell.ports -j 101amd64 -t -p haskell
 ~~~~
 
 #### Evaluation
@@ -168,12 +166,10 @@ However, this time packages for every jails shall be built &mdash; the following
 
 ~~~~
 # find /var/cache/portshaker/haskell -depth 2 | cut -d '/' -f6- | grep -v ^\.git | sort > freebsd-haskell.ports
-# poudriere bulk -c -f freebsd-haskell.ports -j 84amd64 -p haskell
-# poudriere bulk -c -f freebsd-haskell.ports -j 84i386 -p haskell
-# poudriere bulk -c -f freebsd-haskell.ports -j 91amd64 -p haskell
-# poudriere bulk -c -f freebsd-haskell.ports -j 91i386 -p haskell
-# poudriere bulk -c -f freebsd-haskell.ports -j 100amd64 -p haskell
-# poudriere bulk -c -f freebsd-haskell.ports -j 100i386 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 93amd64 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 93i386 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 101amd64 -p haskell
+# poudriere bulk -c -f freebsd-haskell.ports -j 101i386 -p haskell
 ~~~~
 
 Once the packages have been built, a webserver is needed to serve packages, for example [`www/nginx`](http://www.freshports.org/www/nginx).  Poudriére stores the generated packages under `$LOCALBASE/poudriere/data/packages/$jail-$portstree`.  Those are the directories what should be published.  For the directories, a possible layout is as follows.  Here, `$DOCUMENT_ROOT` is the path of the document root, as configured in `nginx`.
@@ -191,7 +187,7 @@ and the directories in the file system:
 $DOCUMENT_ROOT/freebsd:$MAJOR:$ARCH
 ~~~~~
 
-where `$MAJOR` is `8`, `9`, `10` and `$ARCH` is `x86:32` (`i386`) and `x86:64` (`amd64`), respectively.  Under those directories, it is recommended to have the packages created by `poudriére` in directories marked with dates.  Then a symbolic to the latest one could be placed as `Latest`.  An example of this layout can be found on [`pkg.freebsd.org`](http://pkg.freebsd.org/).
+where `$MAJOR` is `9`, `10` and `$ARCH` is `x86:32` (`i386`) and `x86:64` (`amd64`), respectively.  Under those directories, it is recommended to have the packages created by `poudriere` in directories marked with dates.  Then a symbolic to the latest one could be placed as `Latest`.  An example of this layout can be found on [`pkg.freebsd.org`](http://pkg.freebsd.org/).
 
 As a result, the following `pkg(8)` repository configuration should just work out of the box.
 
